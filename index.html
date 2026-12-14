@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ekip Başvuru ve Kayıt Formu</title>
+    <style>
+        :root {
+            --bg-color: #0d1117;
+            --card-bg: #161b22;
+            --border-color: #30363d;
+            --text-main: #c9d1d9;
+            --text-muted: #8b949e;
+            --accent: #58a6ff;
+            --accent-hover: #1f6feb;
+            --success: #2ea043;
+            --error: #f85149;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 32px;
+            width: 100%;
+            max-width: 520px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+        }
+
+        h1 {
+            font-size: 24px;
+            margin-bottom: 8px;
+            color: #ffffff;
+        }
+
+        .subtitle {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-bottom: 24px;
+            line-height: 1.5;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #f0f6fc;
+        }
+
+        .required {
+            color: var(--error);
+            margin-left: 4px;
+        }
+
+        .optional {
+            color: var(--text-muted);
+            font-weight: 400;
+            font-size: 12px;
+            margin-left: 4px;
+        }
+
+        input[type="text"],
+        input[type="url"] {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            color: var(--text-main);
+            font-size: 14px;
+            transition: border-color 0.2s;
+        }
+
+        input[type="text"]:focus,
+        input[type="url"]:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .helper-text {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 6px;
+            line-height: 1.4;
+            background: rgba(88, 166, 255, 0.08);
+            border-left: 3px solid var(--accent);
+            padding: 8px 10px;
+            border-radius: 0 4px 4px 0;
+        }
+
+        .checkbox-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            background-color: var(--bg-color);
+            border: 1px solid var(--border-color);
+            padding: 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: border-color 0.2s, background-color 0.2s;
+        }
+
+        .checkbox-item:hover {
+            border-color: var(--accent);
+            background-color: rgba(88, 166, 255, 0.05);
+        }
+
+        .checkbox-item input[type="checkbox"] {
+            margin-top: 3px;
+            accent-color: var(--accent);
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+        }
+
+        .checkbox-label {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-main);
+            cursor: pointer;
+        }
+
+        .checkbox-desc {
+            display: block;
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: 400;
+            margin-top: 2px;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--success);
+            color: #ffffff;
+            border: none;
+            border-radius: 6px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.2s;
+            margin-top: 8px;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        button:disabled {
+            background-color: var(--border-color);
+            color: var(--text-muted);
+            cursor: not-allowed;
+        }
+
+        #statusMessage {
+            margin-top: 16px;
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 14px;
+            text-align: center;
+            display: none;
+        }
+
+        .status-success {
+            background-color: rgba(46, 160, 67, 0.15);
+            border: 1px solid var(--success);
+            color: #3fb950;
+        }
+
+        .status-error {
+            background-color: rgba(248, 81, 73, 0.15);
+            border: 1px solid var(--error);
+            color: #ff7b72;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Ekip Kayıt Formu</h1>
+    <p class="subtitle">Lütfen aşağıdaki bilgileri eksiksiz doldurarak kaydınızı tamamlayın.</p>
+
+    <form id="registrationForm">
+        <!-- 1. Soru: GitHub -->
+        <div class="form-group">
+            <label for="github">1. GitHub Hesabınız<span class="required">*</span></label>
+            <input type="text" id="github" name="github" placeholder="https://github.com/kullaniciadi" required>
+            <div class="helper-text">
+                <strong>Nasıl paylaşılır?</strong> GitHub'a giriş yaptıktan sonra sağ üstteki profil fotoğrafınıza tıklayın, <em>"Your profile"</em> (Profiliniz) seçeneğine gidin ve tarayıcınızın adres çubuğundaki linki kopyalayıp buraya yapıştırın. (Örn: <code>github.com/adiniz</code>)
+            </div>
+        </div>
+
+        <!-- 2. Soru: İsim Soyisim -->
+        <div class="form-group">
+            <label for="name">2. İsim Soyisim<span class="required">*</span></label>
+            <input type="text" id="name" name="name" placeholder="Adınız ve Soyadınız" required>
+        </div>
+
+        <!-- 3. Soru: Alan Seçimi (Zorunlu Değil) -->
+        <div class="form-group">
+            <label>3. İlgilenmek İstediğiniz Alanlar<span class="optional">(İsteğe bağlı, birden fazla seçebilirsiniz)</span></label>
+            <div class="checkbox-group">
+                <label class="checkbox-item">
+                    <input type="checkbox" name="interests" value="Sistem Yönetimi (Linux/Ubuntu)">
+                    <div>
+                        <span class="checkbox-label">Sistem Yönetimi (Linux / Ubuntu)</span>
+                        <span class="checkbox-desc">Sunucu kurulumu, ağ yapılandırması ve işletim sistemi yönetimi.</span>
+                    </div>
+                </label>
+
+                <label class="checkbox-item">
+                    <input type="checkbox" name="interests" value="Python ile Görüntü İşleme">
+                    <div>
+                        <span class="checkbox-label">Python ile Görüntü İşleme</span>
+                        <span class="checkbox-desc">OpenCV, nesne tespiti ve yapay zeka tabanlı görsel analiz.</span>
+                    </div>
+                </label>
+
+                <label class="checkbox-item">
+                    <input type="checkbox" name="interests" value="ROS ile Robotik Kontrol ve Yönetim">
+                    <div>
+                        <span class="checkbox-label">ROS ile Robotik Kontrol ve Yönetim</span>
+                        <span class="checkbox-desc">Robot Operating System, sensör entegrasyonu ve otonom görev yönetimi.</span>
+                    </div>
+                </label>
+            </div>
+        </div>
+
+        <button type="submit" id="submitBtn">Gönder</button>
+    </form>
+
+    <div id="statusMessage"></div>
+</div>
+
+<script>
+    // BURAYA GOOGLE APPS SCRIPT WEB UYGULAMASI URL'SİNİ YAPIŞTIR
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxCGbf_Q9Cmg4TYyHixSnA4y6mo0O6XRXBM4DloDtiCHR7oI6azmvbEWR3BSW7Z3GZ_/exec";
+
+    const form = document.getElementById("registrationForm");
+    const submitBtn = document.getElementById("submitBtn");
+    const statusMessage = document.getElementById("statusMessage");
+
+    form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        if (SCRIPT_URL === "BURAYA_WEB_APP_URL_GELECEK") {
+            showStatus("Lütfen kod içindeki SCRIPT_URL kısmına Google Apps Script linkinizi ekleyin.", "error");
+            return;
+        }
+
+        // Seçili alanları topla
+        const checkedBoxes = document.querySelectorAll('input[name="interests"]:checked');
+        const interests = Array.from(checkedBoxes).map(cb => cb.value);
+
+        const payload = {
+            github: document.getElementById("github").value.trim(),
+            name: document.getElementById("name").value.trim(),
+            interests: interests
+        };
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Gönderiliyor...";
+        statusMessage.style.display = "none";
+
+        try {
+            // Google Apps Script CORS sorununu aşmak için no-cors veya text/plain kullanılır
+            await fetch(SCRIPT_URL, {
+                method: "POST",
+                mode: "no-cors",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(payload)
+            });
+
+            showStatus("Kaydınız başarıyla alındı! Teşekkürler.", "success");
+            form.reset();
+        } catch (error) {
+            console.error("Hata:", error);
+            showStatus("Bir hata oluştu. Lütfen internet bağlantınızı kontrol edip tekrar deneyin.", "error");
+        } finally {
+            submitBtn.disabled = false;
+            submitBtn.textContent = "Gönder";
+        }
+    });
+
+    function showStatus(message, type) {
+        statusMessage.textContent = message;
+        statusMessage.className = type === "success" ? "status-success" : "status-error";
+        statusMessage.style.display = "block";
+    }
+</script>
+
+</body>
+</html>
