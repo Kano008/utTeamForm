@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ekip Tanıma Formu</title>
+    <title>Ekip Başvuru ve Kayıt Formu</title>
     <style>
         :root {
             --bg-color: #0d1117;
@@ -157,7 +157,7 @@
             margin-top: 2px;
         }
 
-        button {
+        button[type="submit"] {
             width: 100%;
             padding: 12px;
             background-color: var(--success);
@@ -171,11 +171,11 @@
             margin-top: 8px;
         }
 
-        button:hover {
+        button[type="submit"]:hover {
             opacity: 0.9;
         }
 
-        button:disabled {
+        button[type="submit"]:disabled {
             background-color: var(--border-color);
             color: var(--text-muted);
             cursor: not-allowed;
@@ -190,23 +190,102 @@
             display: none;
         }
 
-        .status-success {
-            background-color: rgba(46, 160, 67, 0.15);
-            border: 1px solid var(--success);
-            color: #3fb950;
-        }
-
         .status-error {
             background-color: rgba(248, 81, 73, 0.15);
             border: 1px solid var(--error);
             color: #ff7b72;
+        }
+
+        /* Pop-up (Modal) Stilleri */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(4px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+            padding: 20px;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-content {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 32px 24px;
+            max-width: 380px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+            transform: scale(0.9);
+            transition: transform 0.25s ease;
+        }
+
+        .modal-overlay.active .modal-content {
+            transform: scale(1);
+        }
+
+        .modal-icon {
+            width: 60px;
+            height: 60px;
+            background-color: rgba(46, 160, 67, 0.15);
+            color: #3fb950;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 30px;
+            margin: 0 auto 16px;
+            border: 2px solid var(--success);
+        }
+
+        .modal-title {
+            font-size: 20px;
+            color: #ffffff;
+            margin-bottom: 8px;
+        }
+
+        .modal-text {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-bottom: 24px;
+            line-height: 1.5;
+        }
+
+        .modal-btn {
+            width: 100%;
+            padding: 10px 16px;
+            background-color: var(--success);
+            color: #ffffff;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        .modal-btn:hover {
+            opacity: 0.9;
         }
     </style>
 </head>
 <body>
 
 <div class="container">
-    <h1>Ekip Tanıma Formu</h1>
+    <h1>Ekip Kayıt Formu</h1>
     <p class="subtitle">Lütfen aşağıdaki bilgileri eksiksiz doldurarak kaydınızı tamamlayın.</p>
 
     <form id="registrationForm">
@@ -261,6 +340,16 @@
     <div id="statusMessage"></div>
 </div>
 
+<!-- Başarı Pop-up (Modal) -->
+<div class="modal-overlay" id="successModal">
+    <div class="modal-content">
+        <div class="modal-icon">✓</div>
+        <h2 class="modal-title">Teşekkürler!</h2>
+        <p class="modal-text">Gönderim başarıyla tamamlanmıştır.</p>
+        <button type="button" class="modal-btn" id="closeModalBtn">Tamam</button>
+    </div>
+</div>
+
 <script>
     // BURAYA GOOGLE APPS SCRIPT WEB UYGULAMASI URL'SİNİ YAPIŞTIR
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxCGbf_Q9Cmg4TYyHixSnA4y6mo0O6XRXBM4DloDtiCHR7oI6azmvbEWR3BSW7Z3GZ_/exec";
@@ -268,16 +357,39 @@
     const form = document.getElementById("registrationForm");
     const submitBtn = document.getElementById("submitBtn");
     const statusMessage = document.getElementById("statusMessage");
+    
+    const successModal = document.getElementById("successModal");
+    const closeModalBtn = document.getElementById("closeModalBtn");
+
+    function openModal() {
+        successModal.classList.add("active");
+    }
+
+    function closeModal() {
+        successModal.classList.remove("active");
+    }
+
+    // Pop-up kapatma olayları
+    closeModalBtn.addEventListener("click", closeModal);
+    successModal.addEventListener("click", (e) => {
+        if (e.target === successModal) {
+            closeModal();
+        }
+    });
+    document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && successModal.classList.contains("active")) {
+            closeModal();
+        }
+    });
 
     form.addEventListener("submit", async (e) => {
         e.preventDefault();
 
         if (SCRIPT_URL === "BURAYA_WEB_APP_URL_GELECEK") {
-            showStatus("Lütfen kod içindeki SCRIPT_URL kısmına Google Apps Script linkinizi ekleyin.", "error");
+            showError("Lütfen kod içindeki SCRIPT_URL kısmına Google Apps Script linkinizi ekleyin.");
             return;
         }
 
-        // Seçili alanları topla
         const checkedBoxes = document.querySelectorAll('input[name="interests"]:checked');
         const interests = Array.from(checkedBoxes).map(cb => cb.value);
 
@@ -292,7 +404,6 @@
         statusMessage.style.display = "none";
 
         try {
-            // Google Apps Script CORS sorununu aşmak için no-cors veya text/plain kullanılır
             await fetch(SCRIPT_URL, {
                 method: "POST",
                 mode: "no-cors",
@@ -302,20 +413,20 @@
                 body: JSON.stringify(payload)
             });
 
-            showStatus("Kaydınız başarıyla alındı! Teşekkürler.", "success");
             form.reset();
+            openModal(); // Başarılı olunca pop-up'ı aç
         } catch (error) {
             console.error("Hata:", error);
-            showStatus("Bir hata oluştu. Lütfen internet bağlantınızı kontrol edip tekrar deneyin.", "error");
+            showError("Bir hata oluştu. Lütfen internet bağlantınızı kontrol edip tekrar deneyin.");
         } finally {
             submitBtn.disabled = false;
             submitBtn.textContent = "Gönder";
         }
     });
 
-    function showStatus(message, type) {
+    function showError(message) {
         statusMessage.textContent = message;
-        statusMessage.className = type === "success" ? "status-success" : "status-error";
+        statusMessage.className = "status-error";
         statusMessage.style.display = "block";
     }
 </script>
